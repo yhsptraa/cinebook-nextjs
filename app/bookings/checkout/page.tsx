@@ -66,7 +66,7 @@ function CheckoutContent() {
     }, []);
     if (!checkedStorage) {
         return (
-        <div className="min-h-[70vh] flex items-center justify-center text-[#77666a]">
+        <div className="min-h-[70vh] flex items-center justify-center text-[var(--color-text-secondary)]">
             Loading...
         </div>
         );
@@ -78,16 +78,16 @@ function CheckoutContent() {
     ) {
         return (
             <div className="min-h-[70vh] flex items-center justify-center px-4 sm:px-6">
-                <div className="text-center max-w-md p-6 rounded-xl bg-[#ffffff] border border-[#e4d6d3] shadow-[0_0.35em_1.25em_rgba(75,37,46,0.14)]">
-                    <h2 className="text-xl sm:text-2xl font-bold mb-3 text-[#302326]">
+                <div className="text-center max-w-md p-6 rounded-xl bg-[var(--color-background)] border border-[var(--color-border)] shadow-[var(--shadow-card)]">
+                    <h2 className="text-xl sm:text-2xl font-bold mb-3 text-[var(--color-text-primary)]">
                         Booking data not found
                     </h2>
-                    <p className="text-sm sm:text-base text-[#77666a] mb-6">
+                    <p className="text-sm sm:text-base text-[var(--color-text-secondary)] mb-6">
                         Booking data not found. Please select the movie and seats again
                     </p>
                     <Link
                         href="/"
-                        className="inline-block w-full sm:w-auto px-6 py-3 rounded-lg font-semibold bg-[#8b1e3f] text-[#ffffff] hover:bg-[#701730] transition">
+                        className="inline-block w-full sm:w-auto px-6 py-3 rounded-lg font-semibold bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition">
                         Back to Home
                     </Link>
                 </div>
@@ -152,14 +152,14 @@ function CheckoutContent() {
             <div className="mb-4 sm:mb-6">
                 <Link
                     href={backToSeatsHref}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#77666a] hover:text-[#8b1e3f] transition">
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition">
                     <span>Back to seats</span>
                 </Link>
             </div>
-            <div className="p-5 sm:p-6 lg:p-8 rounded-xl bg-[#ffffff] border border-[#e4d6d3] shadow-[0_0.35em_1.25em_rgba(75,37,46,0.14)]">
+            <div className="p-5 sm:p-6 lg:p-8 rounded-xl bg-[var(--color-background)] border border-[var(--color-border)] shadow-[var(--shadow-card)]">
                 {/* Header */}
                 <div className="mb-6">
-                    <h2 className="text-2xl sm:text-3xl font-bold text-[#302326]">
+                    <h2 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)]">
                         Checkout booking
                     </h2>
                 </div>
@@ -174,56 +174,56 @@ function CheckoutContent() {
                             className="w-24 h-36 sm:w-28 sm:h-40 object-cover rounded-lg shrink-0"
                         />
                     ) : (
-                        <div className="w-24 h-36 sm:w-28 sm:h-40 rounded-lg bg-[#f5eee6] border border-[#e4d6d3] flex items-center justify-center text-xs text-[#77666a] shrink-0">
+                        <div className="w-24 h-36 sm:w-28 sm:h-40 rounded-lg bg-[var(--color-surface-muted)] border border-[var(--color-border)] flex items-center justify-center text-xs text-[var(--color-text-secondary)] shrink-0">
                             No Poster
                         </div>
                     )}
                     <div className="min-w-0">
                         <h3
                             id="checkout-title"
-                            className="text-lg sm:text-xl font-bold mb-1.5 text-[#302326]">
+                            className="text-lg sm:text-xl font-bold mb-1.5 text-[var(--color-text-primary)]">
                             {bookingData.movieTitle}
                         </h3>
                         <p
                             id="checkout-schedule"
-                            className="text-xs sm:text-sm mb-1.5 text-[#77666a]">
+                            className="text-xs sm:text-sm mb-1.5 text-[var(--color-text-secondary)]">
                             {`${bookingData.studio}   ${bookingData.date}   ${bookingData.time}`}
                         </p>
                         <p
                             id="checkout-seats"
-                            className="text-xs sm:text-sm font-medium text-[#302326]">
+                            className="text-xs sm:text-sm font-medium text-[var(--color-text-primary)]">
                             {`Seats: ${bookingData.seats.join(", ")}`}
                         </p>
                     </div>
                 </div>
                 )}
-                <hr className="my-6 border-[#e4d6d3]" />
+                <hr className="my-6 border-[var(--color-border)]" />
                 {/* Price Details */}
                 <div className="space-y-3 text-sm sm:text-base mb-6">
-                    <div className="flex items-center justify-between text-[#77666a]">
+                    <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
                         <span>
                             Ticket price (<span id="ticket-count">{ticketCount}</span>x)
                         </span>
-                        <span id="subtotal-price" className="font-medium text-[#302326]">
+                        <span id="subtotal-price" className="font-medium text-[var(--color-text-primary)]">
                             Rp {subtotal.toLocaleString("id-ID")}
                         </span>
                     </div>
-                    <div className="flex items-center justify-between text-[#77666a]">
+                    <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
                         <span>Service fee</span>
-                        <span id="service-fee" className="font-medium text-[#302326]">
+                        <span id="service-fee" className="font-medium text-[var(--color-text-primary)]">
                             Rp {SERVICE_FEE.toLocaleString("id-ID")}
                         </span>
                     </div>
-                    <div className="flex items-center justify-between pt-3 border-t border-[#e4d6d3] text-base sm:text-lg font-bold text-[#302326]">
+                    <div className="flex items-center justify-between pt-3 border-t border-[var(--color-border)] text-base sm:text-lg font-bold text-[var(--color-text-primary)]">
                         <span>Total payment</span>
-                        <span id="grand-total" className="text-[#8b1e3f]">
+                        <span id="grand-total" className="text-[var(--color-primary)]">
                             Rp {grandTotal.toLocaleString("id-ID")}
                         </span>
                     </div>
                 </div>
                 {/* Payment Method */}
                 <div className="mb-7 sm:mb-8">
-                    <h4 className="text-sm sm:text-base font-semibold mb-3 text-[#302326]">
+                    <h4 className="text-sm sm:text-base font-semibold mb-3 text-[var(--color-text-primary)]">
                         Payment method
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -234,8 +234,8 @@ function CheckoutContent() {
                                 key={method}
                                 className={`flex items-center gap-3 p-3.5 rounded-lg border cursor-pointer transition ${
                                     active
-                                    ? "bg-[#f5dde5]/40 border-[#8b1e3f] text-[#302326]"
-                                    : "bg-[#ffffff] border-[#e4d6d3] text-[#302326] hover:border-[#c5afab]"
+                                    ? "bg-[var(--color-primary-soft)]/40 border-[var(--color-primary)] text-[var(--color-text-primary)]"
+                                    : "bg-[var(--color-background)] border-[var(--color-border)] text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)]"
                                 }`}>
                                 <input
                                     type="radio"
@@ -243,7 +243,7 @@ function CheckoutContent() {
                                     value={method}
                                     checked={active}
                                     onChange={() => setPaymentMethod(method)}
-                                    className="accent-[#8b1e3f]"
+                                    className="accent-[var(--color-primary)]"
                                 />
                                 <span className="text-sm sm:text-base font-medium">
                                     {method}
@@ -259,7 +259,7 @@ function CheckoutContent() {
                     type="button"
                     disabled={transactionSaved}
                     onClick={handleConfirmPayment}
-                    className="w-full py-3.5 sm:py-4 text-sm sm:text-base rounded-lg font-semibold transition bg-[#8b1e3f] text-[#ffffff] hover:bg-[#701730] disabled:bg-[#f5eee6] disabled:text-[#a99b9e] disabled:cursor-not-allowed">
+                    className="w-full py-3.5 sm:py-4 text-sm sm:text-base rounded-lg font-semibold transition bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:bg-[var(--color-surface-muted)] disabled:text-[var(--color-text-disabled)] disabled:cursor-not-allowed">
                     {transactionSaved ? "Payment successful" : "Payment confirmation"}
                 </button>
             </div>
@@ -271,7 +271,7 @@ export default function CheckoutPage() {
   return (
     <Suspense
         fallback={
-            <div className="min-h-[70vh] flex items-center justify-center text-[#77666a]">
+            <div className="min-h-[70vh] flex items-center justify-center text-[var(--color-text-secondary)]">
                 Loading...
             </div>
         }>

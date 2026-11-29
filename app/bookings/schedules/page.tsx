@@ -79,15 +79,15 @@ function ScheduleContent() {
         return (
             <div className="min-h-[70vh] flex items-center justify-center px-4 sm:px-6">
                 <div className="text-center max-w-md">
-                    <h2 className="text-xl sm:text-2xl font-bold mb-3 text-[#302326]">
+                    <h2 className="text-xl sm:text-2xl font-bold mb-3 text-[var(--color-text-primary)]">
                         Movie not found
                     </h2>
-                    <p className="text-sm sm:text-base text-[#77666a] mb-6">
+                    <p className="text-sm sm:text-base text-[var(--color-text-secondary)] mb-6">
                         The movie you are looking for is unavailable.
                     </p>
                     <Link
                         href="/"
-                        className="inline-block w-full sm:w-auto px-6 py-3 rounded-lg bg-[#8b1e3f] text-[#ffffff] hover:bg-[#701730] transition">
+                        className="inline-block w-full sm:w-auto px-6 py-3 rounded-lg bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition">
                         Back to Home
                     </Link>
                 </div>
@@ -98,11 +98,11 @@ function ScheduleContent() {
     return (
         <section className="max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
             {/* Title */}
-            <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-[#302326]">
+            <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-[var(--color-text-primary)]">
                 Select schedule
             </h2>
             {/* Movie Summary Card */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 p-4 sm:p-5 rounded-xl mb-8 sm:mb-10 bg-[#ffffff] border border-[#e4d6d3] shadow-[0_0.35em_1.25em_rgba(75,37,46,0.14)]">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 p-4 sm:p-5 rounded-xl mb-8 sm:mb-10 bg-[var(--color-background)] border border-[var(--color-border)] shadow-[var(--shadow-card)]">
                 <img
                     id="movie-poster"
                     src={`/${selectedMovie.poster.replace(/^assets\//, "").replace(/^\/+/, "")}`}
@@ -112,17 +112,17 @@ function ScheduleContent() {
                 <div className="min-w-0">
                     <h3
                         id="movie-title"
-                        className="text-lg sm:text-xl font-bold mb-2 text-[#302326]">
+                        className="text-lg sm:text-xl font-bold mb-2 text-[var(--color-text-primary)]">
                         {selectedMovie.title}
                     </h3>
                     <p
                         id="movie-genre"
-                        className="text-xs sm:text-sm mb-3 text-[#77666a]">
+                        className="text-xs sm:text-sm mb-3 text-[var(--color-text-secondary)]">
                         {selectedMovie.rating || "R13+"}
                         {" • "}
                         {selectedMovie.duration || "120 min"}
                     </p>
-                    <p className="text-xs sm:text-sm text-[#302326]">
+                    <p className="text-xs sm:text-sm text-[var(--color-text-primary)]">
                         Price:{" "}
                         <span
                             id="movie-price"
@@ -135,7 +135,7 @@ function ScheduleContent() {
             </div>
             {/* Select Date */}
             <div className="mb-7 sm:mb-8">
-                <p className="text-sm sm:text-base font-semibold mb-3 sm:mb-4 text-[#302326]">
+                <p className="text-sm sm:text-base font-semibold mb-3 sm:mb-4 text-[var(--color-text-primary)]">
                     Select date
                 </p>
                 <div
@@ -147,8 +147,8 @@ function ScheduleContent() {
                             type="button"
                             className={`px-4 sm:px-5 py-2.5 sm:py-3 text-sm sm:text-base rounded-lg border transition ${
                                 selectedDate === date
-                                    ? "bg-[#8b1e3f] text-[#ffffff] border-[#8b1e3f]"
-                                    : "bg-[#ffffff] text-[#302326] border-[#e4d6d3] hover:border-[#c5afab]"
+                                    ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] border-[var(--color-primary)]"
+                                    : "bg-[var(--color-background)] text-[var(--color-text-primary)] border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
                             }`}
                             onClick={() => setSelectedDate(date)}>
                             {date}
@@ -158,7 +158,7 @@ function ScheduleContent() {
             </div>
             {/* Select Showtime */}
             <div className="mb-8 sm:mb-10">
-                <p className="text-sm sm:text-base font-semibold mb-3 sm:mb-4 text-[#302326]">
+                <p className="text-sm sm:text-base font-semibold mb-3 sm:mb-4 text-[var(--color-text-primary)]">
                     Select showtime
                 </p>
                 <div
@@ -170,8 +170,8 @@ function ScheduleContent() {
                             type="button"
                             className={`sm:min-w-24 px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg border transition text-left ${
                                 selectedTime?.time === item.time
-                                    ? "bg-[#8b1e3f] text-[#ffffff] border-[#8b1e3f]"
-                                    : "bg-[#ffffff] text-[#302326] border-[#e4d6d3] hover:border-[#c5afab]"
+                                    ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] border-[var(--color-primary)]"
+                                    : "bg-[var(--color-background)] text-[var(--color-text-primary)] border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
                             }`}
                             onClick={() => setSelectedTime(item)}>
                             <span className="block text-sm sm:text-base font-semibold">
@@ -180,8 +180,8 @@ function ScheduleContent() {
                             <small
                                 className={`text-xs ${
                                     selectedTime?.time === item.time
-                                        ? "text-[#f5dde5]"
-                                        : "text-[#77666a]"
+                                        ? "text-[var(--color-primary-soft)]"
+                                        : "text-[var(--color-text-secondary)]"
                                 }`}>
                                 {item.studio}
                             </small>
@@ -195,7 +195,7 @@ function ScheduleContent() {
                 type="button"
                 disabled={!selectedDate || !selectedTime}
                 onClick={handleNext}
-                className="w-full py-3.5 sm:py-4 text-sm sm:text-base rounded-lg font-semibold transition bg-[#8b1e3f] text-[#ffffff] hover:bg-[#701730] disabled:bg-[#f5eee6] disabled:text-[#a99b9e] disabled:cursor-not-allowed">
+                className="w-full py-3.5 sm:py-4 text-sm sm:text-base rounded-lg font-semibold transition bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:bg-[var(--color-surface-muted)] disabled:text-[var(--color-text-disabled)] disabled:cursor-not-allowed">
                 Proceed to select seats
             </button>
         </section>
@@ -205,7 +205,7 @@ function ScheduleContent() {
 export default function SchedulesPage() {
     return (
         <Suspense fallback={ 
-            <div className="min-h-screen flex items-center justify-center text-[#77666a]">Loading...</div>
+            <div className="min-h-screen flex items-center justify-center text-[var(--color-text-secondary)]">Loading...</div>
         }>
             <ScheduleContent />
         </Suspense>
