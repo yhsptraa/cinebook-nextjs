@@ -1,6 +1,4 @@
-
 "use client";
-
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -78,7 +76,7 @@ function TransactionDetailsContent() {
 
   if (!checkedStorage) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center text-[#77666a]">
+      <div className="min-h-[70vh] flex items-center justify-center text-[var(--color-text-secondary)]">
         Loading...
       </div>
     );
@@ -87,23 +85,23 @@ function TransactionDetailsContent() {
   if (!transaction) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center px-4 sm:px-6">
-        <div className="text-center max-w-md p-6 rounded-xl bg-[#ffffff] border border-[#e4d6d3] shadow-[0_0.35em_1.25em_rgba(75,37,46,0.14)]">
-          <h2 className="text-xl sm:text-2xl font-bold mb-3 text-[#302326]">
+        <div className="text-center max-w-md p-6 rounded-xl bg-[var(--color-background)] border border-[var(--color-border)] shadow-[var(--shadow-card)]">
+          <h2 className="text-xl sm:text-2xl font-bold mb-3 text-[var(--color-text-primary)]">
             Transaction not found
           </h2>
-          <p className="text-sm sm:text-base text-[#77666a] mb-6">
+          <p className="text-sm sm:text-base text-[var(--color-text-secondary)] mb-6">
             No completed booking transaction was found yet.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href="/movies/transaction-history"
-              className="w-full sm:w-auto px-6 py-3 rounded-lg font-semibold bg-[#8b1e3f] text-[#ffffff] hover:bg-[#701730] transition"
+              className="w-full sm:w-auto px-6 py-3 rounded-lg font-semibold bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition"
             >
               Transaction history
             </Link>
             <Link
               href="/"
-              className="w-full sm:w-auto px-6 py-3 rounded-lg font-semibold border border-[#e4d6d3] text-[#302326] hover:border-[#c5afab] transition"
+              className="w-full sm:w-auto px-6 py-3 rounded-lg font-semibold border border-[var(--color-border)] text-[var(--color-text-primary)] hover:border-[var(--color-border-strong)] transition"
             >
               Back to Home
             </Link>
@@ -129,38 +127,38 @@ function TransactionDetailsContent() {
       <div className="mb-4 sm:mb-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#77666a] hover:text-[#8b1e3f] transition"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition"
         >
           <span>Back to Home</span>
         </Link>
       </div>
 
-      <div className="p-5 sm:p-6 lg:p-8 rounded-xl bg-[#ffffff] border border-[#e4d6d3] shadow-[0_0.35em_1.25em_rgba(75,37,46,0.14)]">
+      <div className="p-5 sm:p-6 lg:p-8 rounded-xl bg-[var(--color-background)] border border-[var(--color-border)] shadow-[var(--shadow-card)]">
         {/* Top Status & Transaction ID */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-[#e4d6d3]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 border-b border-[var(--color-border)]">
           <div>
-            <p className="text-xs text-[#77666a] mb-1">Transaction details</p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#302326]">
+            <p className="text-xs text-[var(--color-text-secondary)] mb-1">Transaction details</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)]">
               Booking confirmed
             </h2>
           </div>
-          <span className="w-fit px-3 py-1 rounded-full text-xs font-semibold bg-[#f5dde5] text-[#8b1e3f]">
+          <span className="w-fit px-3 py-1 rounded-full text-xs font-semibold bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
             {transaction.status || "PAID"}
           </span>
         </div>
 
         {/* Transaction Code Box */}
-        <div className="mt-5 p-3.5 sm:p-4 rounded-lg bg-[#f5eee6] border border-[#e4d6d3] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="mt-5 p-3.5 sm:p-4 rounded-lg bg-[var(--color-surface-muted)] border border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs text-[#77666a]">Booking Code</p>
-            <p className="text-sm sm:text-base font-bold text-[#302326] break-all">
+            <p className="text-xs text-[var(--color-text-secondary)]">Booking Code</p>
+            <p className="text-sm sm:text-base font-bold text-[var(--color-text-primary)] break-all">
               {transaction.id}
             </p>
           </div>
           <button
             type="button"
             onClick={handleCopyCode}
-            className="w-full sm:w-auto px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[#ffffff] text-[#8b1e3f] border border-[#e4d6d3] hover:border-[#8b1e3f] transition shrink-0"
+            className="w-full sm:w-auto px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--color-background)] text-[var(--color-primary)] border border-[var(--color-border)] hover:border-[var(--color-primary)] transition shrink-0"
           >
             Copy code
           </button>
@@ -175,60 +173,60 @@ function TransactionDetailsContent() {
               className="w-24 h-36 sm:w-28 sm:h-40 object-cover rounded-lg shrink-0"
             />
           ) : (
-            <div className="w-24 h-36 sm:w-28 sm:h-40 rounded-lg bg-[#f5eee6] border border-[#e4d6d3] flex items-center justify-center text-xs text-[#77666a] shrink-0">
+            <div className="w-24 h-36 sm:w-28 sm:h-40 rounded-lg bg-[var(--color-surface-muted)] border border-[var(--color-border)] flex items-center justify-center text-xs text-[var(--color-text-secondary)] shrink-0">
               No Poster
             </div>
           )}
 
           <div className="min-w-0 space-y-1.5">
-            <h3 className="text-lg sm:text-xl font-bold text-[#302326]">
+            <h3 className="text-lg sm:text-xl font-bold text-[var(--color-text-primary)]">
               {transaction.movieTitle}
             </h3>
-            <p className="text-xs sm:text-sm text-[#77666a]">
+            <p className="text-xs sm:text-sm text-[var(--color-text-secondary)]">
               {`${transaction.cinema || "CineBook Central"} • ${transaction.studio}`}
             </p>
-            <p className="text-xs sm:text-sm text-[#77666a]">
+            <p className="text-xs sm:text-sm text-[var(--color-text-secondary)]">
               {`${transaction.date} • ${transaction.time}`}
             </p>
-            <p className="text-xs sm:text-sm font-semibold text-[#302326]">
+            <p className="text-xs sm:text-sm font-semibold text-[var(--color-text-primary)]">
               {`Seats: ${Array.isArray(transaction.seats) ? transaction.seats.join(", ") : "-"}`}
             </p>
           </div>
         </div>
 
-        <hr className="my-6 border-[#e4d6d3]" />
+        <hr className="my-6 border-[var(--color-border)]" />
 
         {/* Payment & Price Breakdown */}
         <div className="space-y-3 text-sm sm:text-base mb-7">
-          <div className="flex items-center justify-between text-[#77666a]">
+          <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
             <span>Payment method</span>
-            <span className="font-medium text-[#302326]">
+            <span className="font-medium text-[var(--color-text-primary)]">
               {transaction.paymentMethod || "QRIS"}
             </span>
           </div>
-          <div className="flex items-center justify-between text-[#77666a]">
+          <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
             <span>Paid at</span>
-            <span className="font-medium text-[#302326]">
+            <span className="font-medium text-[var(--color-text-primary)]">
               {formattedDateTime}
             </span>
           </div>
-          <div className="flex items-center justify-between text-[#77666a]">
+          <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
             <span>
               Ticket price ({Array.isArray(transaction.seats) ? transaction.seats.length : 0}x)
             </span>
-            <span className="font-medium text-[#302326]">
+            <span className="font-medium text-[var(--color-text-primary)]">
               Rp {(transaction.ticketPrice || 0).toLocaleString("id-ID")}
             </span>
           </div>
-          <div className="flex items-center justify-between text-[#77666a]">
+          <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
             <span>Service fee</span>
-            <span className="font-medium text-[#302326]">
+            <span className="font-medium text-[var(--color-text-primary)]">
               Rp {(transaction.serviceFee || 0).toLocaleString("id-ID")}
             </span>
           </div>
-          <div className="flex items-center justify-between pt-3 border-t border-[#e4d6d3] text-base sm:text-lg font-bold text-[#302326]">
+          <div className="flex items-center justify-between pt-3 border-t border-[var(--color-border)] text-base sm:text-lg font-bold text-[var(--color-text-primary)]">
             <span>Total paid</span>
-            <span className="text-[#8b1e3f]">
+            <span className="text-[var(--color-primary)]">
               Rp {(transaction.grandTotal || 0).toLocaleString("id-ID")}
             </span>
           </div>
@@ -238,13 +236,13 @@ function TransactionDetailsContent() {
         <div className="flex flex-col sm:flex-row gap-3">
           <Link
             href="/movies/transaction-history"
-            className="w-full sm:flex-1 py-3.5 sm:py-4 text-center text-sm sm:text-base rounded-lg font-semibold transition bg-[#8b1e3f] text-[#ffffff] hover:bg-[#701730]"
+            className="w-full sm:flex-1 py-3.5 sm:py-4 text-center text-sm sm:text-base rounded-lg font-semibold transition bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
           >
             View transaction history
           </Link>
           <Link
             href="/"
-            className="w-full sm:w-auto px-6 py-3.5 sm:py-4 text-center text-sm sm:text-base rounded-lg font-semibold transition bg-[#ffffff] text-[#302326] border border-[#e4d6d3] hover:border-[#c5afab]"
+            className="w-full sm:w-auto px-6 py-3.5 sm:py-4 text-center text-sm sm:text-base rounded-lg font-semibold transition bg-[var(--color-background)] text-[var(--color-text-primary)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
           >
             Back to Home
           </Link>
@@ -255,7 +253,7 @@ function TransactionDetailsContent() {
       {popupMessage && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 max-w-xs sm:max-w-sm px-4 py-3 rounded-xl bg-[#302326] text-[#ffffff] text-xs sm:text-sm font-medium shadow-[0_0.35em_1.25em_rgba(75,37,46,0.25)] border border-[#c49338]/40"
+          className="fixed bottom-5 right-5 z-50 max-w-xs sm:max-w-sm px-4 py-3 rounded-xl bg-[var(--color-text-primary)] text-[var(--color-on-primary)] text-xs sm:text-sm font-medium shadow-[0_0.35em_1.25em_rgba(75,37,46,0.25)] border border-[var(--color-accent)]/40"
         >
           {popupMessage}
         </div>
@@ -268,7 +266,7 @@ export default function TransactionDetailsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[70vh] flex items-center justify-center text-[#77666a]">
+        <div className="min-h-[70vh] flex items-center justify-center text-[var(--color-text-secondary)]">
           Loading...
         </div>
       }

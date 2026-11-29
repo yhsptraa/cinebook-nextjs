@@ -74,15 +74,15 @@ function SeatsContent() {
         return (
             <div className="min-h-[70vh] flex items-center justify-center px-4 sm:px-6">
                 <div className="text-center max-w-md">
-                <h2 className="text-xl sm:text-2xl font-bold mb-3 text-[#302326]">
+                <h2 className="text-xl sm:text-2xl font-bold mb-3 text-[var(--color-text-primary)]">
                     Schedule not found
                 </h2>
-                <p className="text-sm sm:text-base text-[#77666a] mb-6">
+                <p className="text-sm sm:text-base text-[var(--color-text-secondary)] mb-6">
                     Schedule data not found. Please select a movie and schedule again
                 </p>
                 <Link
                     href={queryMovieId ? `/bookings/schedules?id=${queryMovieId}` : "/"}
-                    className="inline-block w-full sm:w-auto px-6 py-3 rounded-lg bg-[#8b1e3f] text-[#ffffff] hover:bg-[#701730] transition">
+                    className="inline-block w-full sm:w-auto px-6 py-3 rounded-lg bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition">
                     Back to schedule
                 </Link>
                 </div>
@@ -99,33 +99,33 @@ function SeatsContent() {
             <div className="mb-4 sm:mb-6">
                 <Link
                     href={backToScheduleHref}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#77666a] hover:text-[#8b1e3f] transition">
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition">
                     <span>Back to schedule</span>
                 </Link>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold mb-5 sm:mb-6 text-[#302326]">
+            <h2 className="text-2xl sm:text-3xl font-bold mb-5 sm:mb-6 text-[var(--color-text-primary)]">
                 Select an available seat
             </h2>
             {/* Booking Summary Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 sm:p-5 rounded-xl mb-6 sm:mb-8 bg-[#ffffff] border border-[#e4d6d3] shadow-[0_0.35em_1.25em_rgba(75,37,46,0.14)]">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 sm:p-5 rounded-xl mb-6 sm:mb-8 bg-[var(--color-background)] border border-[var(--color-border)] shadow-[var(--shadow-card)]">
                 <div className="min-w-0">
-                    <h3 id="summary-title" className="text-base sm:text-lg font-bold text-[#302326]">
+                    <h3 id="summary-title" className="text-base sm:text-lg font-bold text-[var(--color-text-primary)]">
                     {bookingData.movieTitle}
                     </h3>
-                    <p id="summary-info" className="text-xs sm:text-sm text-[#77666a]">
+                    <p id="summary-info" className="text-xs sm:text-sm text-[var(--color-text-secondary)]">
                     {`${bookingData.studio}   ${bookingData.date}   ${bookingData.time}`}
                     </p>
                 </div>
-                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 sm:gap-6 pt-3 sm:pt-0 border-t sm:border-t-0 border-[#e4d6d3]">
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4 sm:gap-6 pt-3 sm:pt-0 border-t sm:border-t-0 border-[var(--color-border)]">
                     <div>
-                        <p className="text-xs text-[#77666a] mb-0.5 sm:mb-1">Selected Seats</p>
-                        <p id="summary-seats" className="text-sm sm:text-base font-semibold text-[#302326]">
+                        <p className="text-xs text-[var(--color-text-secondary)] mb-0.5 sm:mb-1">Selected Seats</p>
+                        <p id="summary-seats" className="text-sm sm:text-base font-semibold text-[var(--color-text-primary)]">
                             {selectedSeats.length > 0 ? selectedSeats.join(", ") : "-"}
                         </p>
                     </div>
                     <div className="text-right sm:text-left">
-                        <p className="text-xs text-[#77666a] mb-0.5 sm:mb-1">Total Price</p>
-                        <p id="summary-total-price" className="font-bold text-sm sm:text-base text-[#8b1e3f]">
+                        <p className="text-xs text-[var(--color-text-secondary)] mb-0.5 sm:mb-1">Total Price</p>
+                        <p id="summary-total-price" className="font-bold text-sm sm:text-base text-[var(--color-primary)]">
                             Rp {totalPrice.toLocaleString("id-ID")}
                         </p>
                     </div>
@@ -133,7 +133,7 @@ function SeatsContent() {
             </div>
             {/* Screen */}
             <div className="mb-6 sm:mb-8 max-w-2xl lg:max-w-3xl mx-auto">
-                <div className="w-full py-2 rounded-t-xl bg-[#f5eee6] border-b-4 border-[#c5afab] text-center text-[11px] sm:text-xs font-semibold tracking-widest text-[#77666a]">
+                <div className="w-full py-2 rounded-t-xl bg-[var(--color-surface-muted)] border-b-4 border-[var(--color-border-strong)] text-center text-[11px] sm:text-xs font-semibold tracking-widest text-[var(--color-text-secondary)]">
                 SCREEN
                 </div>
             </div>
@@ -155,10 +155,10 @@ function SeatsContent() {
                                 onClick={() => handleToggleSeat(seatId)}
                                 className={`w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-md text-[11px] sm:text-xs font-semibold border transition ${
                                     isOccupied
-                                    ? "bg-[#f5eee6] text-[#a99b9e] border-[#e4d6d3] cursor-not-allowed"
+                                    ? "bg-[var(--color-surface-muted)] text-[var(--color-text-disabled)] border-[var(--color-border)] cursor-not-allowed"
                                     : isSelected
-                                    ? "bg-[#8b1e3f] text-[#ffffff] border-[#8b1e3f]"
-                                    : "bg-[#ffffff] text-[#302326] border-[#c5afab] hover:border-[#8b1e3f]"
+                                    ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] border-[var(--color-primary)]"
+                                    : "bg-[var(--color-background)] text-[var(--color-text-primary)] border-[var(--color-border-strong)] hover:border-[var(--color-primary)]"
                                 }`}>
                                 {seatId}
                             </button>
@@ -177,17 +177,17 @@ function SeatsContent() {
                 </div>
             </div>
             {/* Legend */}
-            <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-[#77666a] mb-6 sm:mb-8">
+            <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-[var(--color-text-secondary)] mb-6 sm:mb-8">
                 <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded border border-[#c5afab] bg-[#ffffff] inline-block" />
+                    <span className="w-4 h-4 rounded border border-[var(--color-border-strong)] bg-[var(--color-background)] inline-block" />
                     <span>Available</span>
                 </div>
                 <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded bg-[#8b1e3f] inline-block" />
+                    <span className="w-4 h-4 rounded bg-[var(--color-primary)] inline-block" />
                     <span>Selected</span>
                 </div>
                 <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded border border-[#e4d6d3] bg-[#f5eee6] inline-block" />
+                    <span className="w-4 h-4 rounded border border-[var(--color-border)] bg-[var(--color-surface-muted)] inline-block" />
                     <span>Occupied</span>
                 </div>
             </div>
@@ -197,7 +197,7 @@ function SeatsContent() {
                 type="button"
                 disabled={selectedSeats.length === 0}
                 onClick={handleNext}
-                className="w-full py-3.5 sm:py-4 text-sm sm:text-base rounded-lg font-semibold transition bg-[#8b1e3f] text-[#ffffff] hover:bg-[#701730] disabled:bg-[#f5eee6] disabled:text-[#a99b9e] disabled:cursor-not-allowed">
+                className="w-full py-3.5 sm:py-4 text-sm sm:text-base rounded-lg font-semibold transition bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:bg-[var(--color-surface-muted)] disabled:text-[var(--color-text-disabled)] disabled:cursor-not-allowed">
                 Proceed to checkout
             </button>
         </section>
@@ -208,7 +208,7 @@ export default function SeatsPage() {
     return (
         <Suspense
             fallback={
-                <div className="min-h-[70vh] flex items-center justify-center text-[#77666a]">
+                <div className="min-h-[70vh] flex items-center justify-center text-[var(--color-text-secondary)]">
                     Loading...
                 </div>
             }>
