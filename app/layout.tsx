@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import { DM_Sans, Lora } from "next/font/google";
+import localFont from "next/font/local";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const dmSans = localFont({
+  src: "./fonts/dm-sans-latin.woff2",
   variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ['400', '500', '800']
+  weight: "400 800",
+  display: "swap",
 });
 
-const lora = Lora({
+const lora = localFont({
+  src: "./fonts/lora-latin.woff2",
   variable: "--font-Lora",
-  subsets: ["latin"],
-  weight: ['400', '500', '700']
+  weight: "400 700",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
