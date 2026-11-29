@@ -3,6 +3,7 @@ import { DM_Sans, Lora } from "next/font/google";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import "./globals.css";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
