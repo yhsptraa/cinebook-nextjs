@@ -1,0 +1,1 @@
+ALTER TABLE `movies` ADD `category` enum('now_playing','trending','coming_soon') DEFAULT 'now_playing' NOT NULL;

@@ -15,6 +15,13 @@
       "when": 1794993681665,
       "tag": "0001_nappy_living_lightning",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796014048713,
+      "tag": "0002_unique_marvel_boy",
+      "breakpoints": true
     }
   ]
 }
