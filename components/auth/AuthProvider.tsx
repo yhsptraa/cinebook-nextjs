@@ -4,18 +4,16 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useSyncExternalStore,
+  useState,
   type ReactNode,
 } from "react";
 import {
-  clearSession,
-  getServerSessionSnapshot,
-  getSessionSnapshot,
+  fetchMeRequest,
   loginRequest,
+  logoutRequest,
   registerRequest,
-  saveSession,
-  subscribeSession,
   updateProfileRequest,
 } from "@/lib/auth-api";
 import type {
@@ -31,42 +29,55 @@ interface AuthContextValue {
   status: AuthStatus;
   login: (payload: LoginPayload) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   updateProfile: (payload: UpdateProfilePayload) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const session = useSyncExternalStore(
-    subscribeSession,
-    getSessionSnapshot,
-    getServerSessionSnapshot,
-  );
+  const [user, setUser] = useState<User | null>(null);
+  const [status, setStatus] = useState<AuthStatus>("loading");
 
-  const user = session ?? null;
-  const status: AuthStatus =
-    session === undefined ? "loading" : session ? "authenticated" : "guest";
+  // Saat aplikasi dimuat, tanya server siapa yang sedang login (dari cookie sesi)
+  useEffect(() => {
+    let cancelled = false;
+    fetchMeRequest().then((me) => {
+      if (cancelled) return;
+      setUser(me);
+      setStatus(me ? "authenticated" : "guest");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const login = useCallback(async (payload: LoginPayload) => {
     const loggedIn = await loginRequest(payload);
-    saveSession(loggedIn);
+    setUser(loggedIn);
+    setStatus("authenticated");
   }, []);
 
   const register = useCallback(async (payload: RegisterPayload) => {
     const created = await registerRequest(payload);
-    saveSession(created); // langsung login setelah daftar
+    setUser(created); // langsung login setelah daftar
+    setStatus("authenticated");
   }, []);
 
-  const logout = useCallback(() => {
-    clearSession();
+  const logout = useCallback(async () => {
+    try {
+      await logoutRequest();
+    } finally {
+      setUser(null);
+      setStatus("guest");
+    }
   }, []);
 
   const updateProfile = useCallback(
     async (payload: UpdateProfilePayload) => {
       if (!user) return;
-      const updated = await updateProfileRequest(user.id, payload);
-      saveSession(updated);
+      const updated = await updateProfileRequest(payload);
+      setUser(updated);
     },
     [user],
   );
