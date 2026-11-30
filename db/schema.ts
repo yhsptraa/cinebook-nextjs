@@ -15,6 +15,7 @@ export const users = mysqlTable("users", {
 export const movies = mysqlTable("movies", {
     id: int("id").autoincrement().primaryKey(),
     title: varchar("title", { length: 255 }).notNull(),
+    category: mysqlEnum("category", ["now_playing", "trending", "coming_soon"]).default("now_playing").notNull(),
     image_url: varchar("image_url", {length: 999 }) ,
     format: varchar("format", { length: 255 }),
     rating: varchar("rating", { length: 255 }),
