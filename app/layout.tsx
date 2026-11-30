@@ -5,6 +5,7 @@ import Footer from "@/components/layout/Footer";
 import "./globals.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./globals.css";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 
 const dmSans = localFont({
   src: "./fonts/dm-sans-latin.woff2",
