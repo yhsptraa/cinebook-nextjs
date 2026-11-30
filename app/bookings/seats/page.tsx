@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useMemo, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
@@ -8,24 +8,35 @@ type BookingData = {
   movieTitle: string;
   moviePrice: number;
   moviePoster?: string;
+  scheduleId?: number;
   date: string;
+  dateKey?: string;
   studio: string;
   time: string;
   seats?: string[];
+  seatIds?: number[];
   totalPrice?: number;
 };
 
-const ROWS = ["A", "B", "C", "D", "E"];
-const COLS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-const OCCUPIED_SEATS = ["B3", "B4", "D9", "D10"];
+type Seat = {
+    id: number;
+    label: string;
+    row: string;
+    number: number;
+    available: boolean;
+};
+
 const STORAGE_KEY = "cinebook_booking";
+
 function subscribe(callback: () => void) {
     window.addEventListener("storage", callback);
     return () => window.removeEventListener("storage", callback);
 }
+
 function getSnapshot() {
     return localStorage.getItem(STORAGE_KEY);
 }
+
 function getServerSnapshot() {
     return null;
 }
@@ -39,6 +50,7 @@ function SeatsContent() {
         getSnapshot,
         getServerSnapshot
     );
+
     const bookingData = useMemo<BookingData | null>(() => {
         if (!rawBooking) return null;
         try {
@@ -47,29 +59,119 @@ function SeatsContent() {
             return null;
         }
     }, [rawBooking]);
+
+    const scheduleId = bookingData?.scheduleId;
+
+    const [apiSeats, setApiSeats] = useState<Seat[]>([]);
+    const [apiTicketPrice, setApiTicketPrice] = useState<number | null>(null);
     const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        if (!scheduleId) {
+            queueMicrotask(() => {
+                setIsLoading(false);
+                setError("Schedule ID not found. Please select a schedule again.");
+            });
+            return;
+        }
+
+        const controller = new AbortController();
+
+        async function fetchSeats() {
+            try {
+                const response = await fetch(
+                    `/api/schedules/${scheduleId}/seats`,
+                    { signal: controller.signal }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Failed to load seats.");
+                }
+
+                const data = await response.json();
+
+                if (!controller.signal.aborted) {
+                    setError("");
+                    setApiSeats(data.seats);
+                    setApiTicketPrice(data.ticketPrice);
+                }
+            } catch (error) {
+                if (error instanceof Error && error.name === "AbortError") {
+                    return;
+                }
+
+                if (!controller.signal.aborted) {
+                    setError("Unable to load seats. Please try again.");
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setIsLoading(false);
+                }
+            }
+        }
+
+        fetchSeats();
+
+        return () => controller.abort();
+    }, [scheduleId]);
+
+    const seatRows = useMemo(() => {
+        const rows = new Map<string, Seat[]>();
+
+        apiSeats.forEach((seat) => {
+            if (!rows.has(seat.row)) {
+                rows.set(seat.row, []);
+            }
+
+            rows.get(seat.row)?.push(seat);
+        });
+
+        return Array.from(rows.entries());
+    }, [apiSeats]);
+
     const handleToggleSeat = (seatId: string) => {
-        if (OCCUPIED_SEATS.includes(seatId)) return;
+        const seat = apiSeats.find((item) => item.label === seatId);
+
+        if (!seat || !seat.available) return;
+
         setSelectedSeats((prev) =>
-        prev.includes(seatId)
-            ? prev.filter((id) => id !== seatId)
-            : [...prev, seatId]
+            prev.includes(seatId)
+                ? prev.filter((id) => id !== seatId)
+                : [...prev, seatId]
         );
     };
-    const totalPrice = bookingData? selectedSeats.length * (bookingData.moviePrice || 50000): 0;
+
+    const ticketPrice = apiTicketPrice ?? bookingData?.moviePrice ?? 50000;
+
+    const totalPrice = bookingData
+        ? selectedSeats.length * ticketPrice
+        : 0;
+
     const handleNext = () => {
         if (!bookingData || selectedSeats.length === 0) return;
+
+        const selectedSeatIds = apiSeats
+            .filter((seat) => selectedSeats.includes(seat.label))
+            .map((seat) => seat.id);
+
         const finalBooking: BookingData = {
             ...bookingData,
+            moviePrice: ticketPrice,
             seats: selectedSeats,
+            seatIds: selectedSeatIds,
             totalPrice,
         };
+
         localStorage.setItem("cinebook_booking", JSON.stringify(finalBooking));
+
         const targetId = bookingData.movieId || queryMovieId || "";
         router.push(
             targetId ? `/bookings/checkout?id=${targetId}` : "/bookings/checkout"
         );
     };
+
     if (!bookingData) {
         return (
             <div className="min-h-[70vh] flex items-center justify-center px-4 sm:px-6">
@@ -89,11 +191,13 @@ function SeatsContent() {
             </div>
         );
     }
+
     const backToScheduleHref = bookingData.movieId
         ? `/bookings/schedules?id=${bookingData.movieId}`
         : queryMovieId
         ? `/bookings/schedules?id=${queryMovieId}`
         : "/";
+
     return (
         <section className="max-w-4xl lg:max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
             <div className="mb-4 sm:mb-6">
@@ -137,21 +241,40 @@ function SeatsContent() {
                 SCREEN
                 </div>
             </div>
+
+            {isLoading && (
+                <p className="text-sm text-center text-[var(--color-text-secondary)] mb-5">
+                    Loading seats...
+                </p>
+            )}
+
+            {!isLoading && error && (
+                <p className="text-sm text-center text-red-500 mb-5">
+                    {error}
+                </p>
+            )}
+
+            {!isLoading && !error && apiSeats.length === 0 && (
+                <p className="text-sm text-center text-[var(--color-text-secondary)] mb-5">
+                    No seats available for this schedule.
+                </p>
+            )}
+
             {/* Seats Grid */}
             <div className="overflow-x-auto pb-3 sm:pb-4 mb-5 sm:mb-6">
                 <div
                     id="seats-grid"
                     className="w-fit mx-auto grid grid-cols-[repeat(6,2.25rem)_1.5rem_repeat(6,2.25rem)] sm:grid-cols-[repeat(6,2.5rem)_2rem_repeat(6,2.5rem)] md:grid-cols-[repeat(6,2.75rem)_2.5rem_repeat(6,2.75rem)] gap-1.5 sm:gap-2 items-center">
-                    {ROWS.map((row) =>
-                        COLS.map((col, index) => {
-                        const seatId = `${row}${col}`;
-                        const isOccupied = OCCUPIED_SEATS.includes(seatId);
+                    {seatRows.map(([row, rowSeats]) =>
+                        rowSeats.map((seat, index) => {
+                        const seatId = seat.label;
+                        const isOccupied = !seat.available;
                         const isSelected = selectedSeats.includes(seatId);
                         const seatButton = (
                             <button
-                                key={seatId}
+                                key={seat.id}
                                 type="button"
-                                disabled={isOccupied}
+                                disabled={isOccupied || isLoading || !!error}
                                 onClick={() => handleToggleSeat(seatId)}
                                 className={`w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-md text-[11px] sm:text-xs font-semibold border transition ${
                                     isOccupied
@@ -163,14 +286,16 @@ function SeatsContent() {
                                 {seatId}
                             </button>
                         );
+
                         if (index === 6) {
                             return (
-                                <div key={`aisle-and-${seatId}`} className="contents">
+                                <div key={`aisle-and-${seat.id}`} className="contents">
                                 <div aria-hidden="true" className="w-6 sm:w-8 md:w-10 h-9 sm:h-10 md:h-11" />
                                 {seatButton}
                                 </div>
                             );
                         }
+
                         return seatButton;
                         })
                     )}
@@ -195,7 +320,7 @@ function SeatsContent() {
             <button
                 id="next-checkout-btn"
                 type="button"
-                disabled={selectedSeats.length === 0}
+                disabled={selectedSeats.length === 0 || isLoading || !!error}
                 onClick={handleNext}
                 className="w-full py-3.5 sm:py-4 text-sm sm:text-base rounded-lg font-semibold transition bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:bg-[var(--color-surface-muted)] disabled:text-[var(--color-text-disabled)] disabled:cursor-not-allowed">
                 Proceed to checkout
