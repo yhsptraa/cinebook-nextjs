@@ -16,8 +16,8 @@ type MovieCard = {
 
 export default function HomePage() {
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-8 pt-0 font-[var(--font-dm-sans)] text-[var(--color-text-primary)] sm:px-6 lg:px-8">
-      <section className="relative left-1/2 mb-10 aspect-video w-screen -translate-x-1/2 overflow-hidden bg-black">
+    <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-8 pt-2 font-[var(--font-dm-sans)] text-[var(--color-text-primary)] sm:px-6 sm:pt-3 lg:px-8">
+      <section className="relative mb-10 aspect-video w-full overflow-hidden rounded-b-2xl bg-black sm:rounded-2xl">
         <Link
           href="/movies/12"
           aria-label="View Avengers: Doomsday details"
@@ -115,7 +115,7 @@ async function MovieSections() {
   ]);
 
   return (
-    <div className="space-y-12">
+    <div className="min-w-0 space-y-12">
       <MovieSection
         sectionId="trending-section"
         headingId="trending-title"
@@ -160,7 +160,7 @@ function MovieSection({
     <section
       id={sectionId}
       aria-labelledby={headingId}
-      className="scroll-mt-24"
+      className="min-w-0 scroll-mt-24"
     >
       <div className="mb-5 flex items-end justify-between gap-4 border-b border-[var(--color-border)] pb-4">
         <div>
@@ -185,11 +185,11 @@ function MovieSection({
           No movies in this category yet.
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="grid min-w-0 grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
           {movieList.map((movie) => (
             <article
               key={movie.id}
-              className="h-full overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
+              className="h-full min-w-0 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
             >
               <div className="aspect-[2/3] overflow-hidden bg-[var(--color-surface-muted)]">
                 <Link
@@ -214,12 +214,12 @@ function MovieSection({
                 </Link>
               </div>
 
-              <div className="flex min-h-[6.75rem] flex-col p-3 sm:p-4">
+              <div className="flex min-h-[6.75rem] min-w-0 flex-col p-3 sm:p-4">
                 <h3 className="line-clamp-2 min-h-11 font-[var(--font-Lora)] font-semibold leading-[1.375rem]">
                   {movie.title}
                 </h3>
 
-                <p className="mt-auto whitespace-nowrap text-[0.65rem] text-[var(--color-text-secondary)] sm:text-xs">
+                <p className="mt-auto min-w-0 break-words text-[0.65rem] leading-4 text-[var(--color-text-secondary)] sm:text-xs">
                   {[movie.format, movie.rating, formatDuration(movie.duration)]
                     .filter(Boolean)
                     .join(" · ")}
