@@ -6,8 +6,16 @@ export const users = mysqlTable("users", {
     id: int("id").autoincrement().primaryKey(),
     name: varchar("name", { length: 255 }).notNull(),
     email: varchar("email", { length: 255 }).notNull().unique(),
-    password_hash: varchar("password", { length: 255 }).notNull(),
+    password_hash: varchar("password_hash", { length: 255 }).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const user_sessions = mysqlTable("user_sessions", {
+    id: int("id").autoincrement().primaryKey(),
+    user_id: int("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    token_hash: varchar("token_hash", { length: 64 }).notNull().unique(),
+    expires_at: timestamp("expires_at").notNull(),
+    created_at: timestamp("created_at").defaultNow().notNull(),
 });
 
 // Movie Schema Table
@@ -32,6 +40,7 @@ export const bookings = mysqlTable("bookings", {
     user_id: int("user_id").notNull().references(() => users.id),
     schedule_id: int("schedule_id").notNull().references(() => schedules.id),
     total_amount: decimal("total_amount", {precision: 12, scale: 2}).notNull(),
+    payment_method: varchar("payment_method", { length: 32 }).default("QRIS").notNull(),
     status: mysqlEnum("status", ["confirmed", "cancelled", "pending"]).default("pending").notNull(),
     created_at: timestamp("created_at").defaultNow().notNull()
 });

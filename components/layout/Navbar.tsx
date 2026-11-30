@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-
-type NavbarProps = {
-  audience?: "guest" | "user";
-};
+import UserMenu from "@/components/layout/UserMenu";
 
 const navigation = [
   { href: "/#now-playing-title", label: "Now playing" },
@@ -15,7 +12,7 @@ const navigation = [
   { href: "/cinemas", label: "Cinemas" },
 ];
 
-export default function Navbar({ audience = "guest" }: NavbarProps) {
+export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const closeMenu = () => setIsMenuOpen(false);
@@ -47,22 +44,9 @@ export default function Navbar({ audience = "guest" }: NavbarProps) {
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-3 sm:gap-4">
-          {audience === "guest" ? (
-            <div className="hidden items-center gap-3 md:flex">
-              <Link
-                href="/login"
-                className="whitespace-nowrap text-xs font-semibold tracking-wide text-[var(--color-text-secondary)] no-underline transition-colors hover:text-[var(--color-primary)] lg:text-sm"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                className="whitespace-nowrap rounded-full bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-[var(--color-on-primary)] no-underline transition-colors hover:bg-[var(--color-primary-hover)] lg:text-sm"
-              >
-                Register
-              </Link>
-            </div>
-          ) : null}
+          <div className="hidden items-center md:flex">
+            <UserMenu />
+          </div>
 
           <label className="hidden w-40 items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-2 transition-colors focus-within:border-[var(--color-primary)] xl:flex">
             <i
@@ -156,24 +140,9 @@ export default function Navbar({ audience = "guest" }: NavbarProps) {
             ))}
           </div>
 
-          {audience === "guest" ? (
-            <div className="mt-auto grid grid-cols-2 gap-3 border-t border-[var(--color-border)] pt-5">
-              <Link
-                href="/login"
-                onClick={closeMenu}
-                className="rounded-full border border-[var(--color-border-strong)] px-4 py-3 text-center text-sm font-semibold text-[var(--color-primary)] no-underline transition-colors hover:bg-[var(--color-surface-muted)]"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                onClick={closeMenu}
-                className="rounded-full bg-[var(--color-primary)] px-4 py-3 text-center text-sm font-semibold text-[var(--color-on-primary)] no-underline transition-colors hover:bg-[var(--color-primary-hover)]"
-              >
-                Register
-              </Link>
-            </div>
-          ) : null}
+          <div className="mt-auto border-t border-[var(--color-border)] pt-5 md:hidden">
+            <UserMenu variant="mobile" onNavigate={closeMenu} />
+          </div>
         </div>
       </div>
     </header>

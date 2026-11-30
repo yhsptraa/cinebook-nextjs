@@ -1,0 +1,1 @@
+ALTER TABLE `bookings` ADD `payment_method` varchar(32) DEFAULT 'QRIS' NOT NULL;

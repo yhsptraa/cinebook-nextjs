@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import AuthCard from "@/components/auth/AuthCard";
 import FormField from "@/components/auth/FormField";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { getAuthRedirectTarget } from "@/lib/auth-redirect";
 import {
   validateConfirmPassword,
   validateEmail,
@@ -31,7 +32,9 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (status === "authenticated") router.replace("/");
+    if (status === "authenticated") {
+      router.replace(getAuthRedirectTarget(window.location.search));
+    }
   }, [status, router]);
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import AuthCard from "@/components/auth/AuthCard";
 import FormField from "@/components/auth/FormField";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { getAuthRedirectTarget } from "@/lib/auth-redirect";
 import { validateEmail, validatePassword } from "@/lib/validation";
 
 type LoginErrors = Partial<Record<"email" | "password", string>>;
@@ -20,7 +21,9 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (status === "authenticated") router.replace("/");
+    if (status === "authenticated") {
+      router.replace(getAuthRedirectTarget(window.location.search));
+    }
   }, [status, router]);
 
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
@@ -35,7 +38,7 @@ export default function LoginPage() {
 
     const nextErrors: LoginErrors = {
       email: validateEmail(form.email),
-      password: form.password ? undefined : "Password wajib diisi.",
+      password: validatePassword(form.password),
     };
     setErrors(nextErrors);
     if (nextErrors.email || nextErrors.password) return;

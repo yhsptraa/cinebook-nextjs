@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import localFont from "next/font/local";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { RouteFooter, RouteNavbar } from "@/components/layout/RouteChrome";
 import "./globals.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
@@ -37,9 +39,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${dmSans.variable} ${lora.variable} h-full antialiased`}
     >
       <body className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip">
-        <Navbar />
-        {children}
-        <Footer />
+        <AuthProvider>
+          <Suspense fallback={<Navbar />}>
+            <RouteNavbar />
+          </Suspense>
+          {children}
+          <Suspense fallback={<Footer />}>
+            <RouteFooter />
+          </Suspense>
+        </AuthProvider>
       </body>
     </html>
   );

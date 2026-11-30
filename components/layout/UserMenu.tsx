@@ -1,33 +1,56 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
 
-/**
- * Taruh komponen ini di dalam Header kalian (sisi kanan navbar).
- * Guest  -> tombol Masuk / Daftar
- * Login  -> avatar + nama (link ke /profile) + tombol Keluar
- */
-export default function UserMenu() {
+type UserMenuProps = {
+  variant?: "desktop" | "mobile";
+  onNavigate?: () => void;
+};
+
+export default function UserMenu({
+  variant = "desktop",
+  onNavigate,
+}: UserMenuProps) {
   const { status, user, logout } = useAuth();
+  const [error, setError] = useState("");
+  const isMobile = variant === "mobile";
+  const wrapperClass = isMobile
+    ? "grid grid-cols-2 gap-3"
+    : "flex items-center gap-2";
+  const linkClass = isMobile
+    ? "rounded-full border border-[var(--color-border-strong)] px-3 py-3 text-center text-sm font-semibold text-[var(--color-primary)] no-underline transition-colors hover:bg-[var(--color-surface-muted)]"
+    : "rounded-full px-3 py-2 text-sm font-semibold text-[var(--color-text-secondary)] no-underline transition-colors hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-primary)]";
+  const primaryLinkClass = isMobile
+    ? "rounded-full bg-[var(--color-primary)] px-3 py-3 text-center text-sm font-semibold text-[var(--color-on-primary)] no-underline transition-colors hover:bg-[var(--color-primary-hover)]"
+    : "rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-[var(--color-on-primary)] no-underline transition-colors hover:bg-[var(--color-primary-hover)]";
+
+  async function handleLogout() {
+    setError("");
+    try {
+      await logout();
+      onNavigate?.();
+    } catch (logoutError) {
+      setError(
+        logoutError instanceof Error
+          ? logoutError.message
+          : "Tidak dapat keluar. Coba lagi.",
+      );
+    }
+  }
 
   if (status === "loading") {
-    return <div className="h-9 w-28 animate-pulse rounded-lg bg-white/10" />;
+    return <div className="h-9 w-28 animate-pulse rounded-lg bg-[var(--color-surface-muted)]" />;
   }
 
   if (status === "guest" || !user) {
     return (
-      <div className="flex items-center gap-2">
-        <Link
-          href="/login"
-          className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-200 transition hover:bg-white/10"
-        >
+      <div className={wrapperClass}>
+        <Link href="/login" onClick={onNavigate} className={linkClass}>
           Masuk
         </Link>
-        <Link
-          href="/register"
-          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-500"
-        >
+        <Link href="/register" onClick={onNavigate} className={primaryLinkClass}>
           Daftar
         </Link>
       </div>
@@ -35,25 +58,24 @@ export default function UserMenu() {
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <Link
-        href="/profile"
-        className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition hover:bg-white/10"
-      >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 text-sm font-bold text-white">
-          {user.name.charAt(0).toUpperCase()}
-        </span>
-        <span className="hidden text-sm font-medium text-neutral-100 sm:block">
-          {user.name.split(" ")[0]}
-        </span>
-      </Link>
-      <button
-        type="button"
-        onClick={logout}
-        className="rounded-lg border border-white/15 px-3 py-1.5 text-sm text-neutral-200 transition hover:bg-white/10"
-      >
-        Keluar
-      </button>
+    <div className={isMobile ? "space-y-3" : "space-y-1"}>
+      <div className={wrapperClass}>
+        <Link href="/profile" onClick={onNavigate} className={linkClass}>
+          Profil · {user.name.split(" ")[0]}
+        </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className={isMobile ? primaryLinkClass : linkClass}
+        >
+          Keluar
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className="text-xs text-red-600">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

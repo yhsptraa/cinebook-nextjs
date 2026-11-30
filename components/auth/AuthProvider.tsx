@@ -4,18 +4,17 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useSyncExternalStore,
+  useRef,
+  useState,
   type ReactNode,
 } from "react";
 import {
-  clearSession,
-  getServerSessionSnapshot,
-  getSessionSnapshot,
+  getCurrentUserRequest,
   loginRequest,
+  logoutRequest,
   registerRequest,
-  saveSession,
-  subscribeSession,
   updateProfileRequest,
 } from "@/lib/auth-api";
 import type {
@@ -31,42 +30,64 @@ interface AuthContextValue {
   status: AuthStatus;
   login: (payload: LoginPayload) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   updateProfile: (payload: UpdateProfilePayload) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const session = useSyncExternalStore(
-    subscribeSession,
-    getSessionSnapshot,
-    getServerSessionSnapshot,
-  );
+  const [user, setUser] = useState<User | null>(null);
+  const [status, setStatus] = useState<AuthStatus>("loading");
+  const authVersion = useRef(0);
 
-  const user = session ?? null;
-  const status: AuthStatus =
-    session === undefined ? "loading" : session ? "authenticated" : "guest";
+  useEffect(() => {
+    const version = authVersion.current;
+    let active = true;
+
+    getCurrentUserRequest()
+      .then((currentUser) => {
+        if (!active || version !== authVersion.current) return;
+        setUser(currentUser);
+        setStatus(currentUser ? "authenticated" : "guest");
+      })
+      .catch(() => {
+        if (!active || version !== authVersion.current) return;
+        setUser(null);
+        setStatus("guest");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const login = useCallback(async (payload: LoginPayload) => {
     const loggedIn = await loginRequest(payload);
-    saveSession(loggedIn);
+    authVersion.current += 1;
+    setUser(loggedIn);
+    setStatus("authenticated");
   }, []);
 
   const register = useCallback(async (payload: RegisterPayload) => {
     const created = await registerRequest(payload);
-    saveSession(created); // langsung login setelah daftar
+    authVersion.current += 1;
+    setUser(created);
+    setStatus("authenticated");
   }, []);
 
-  const logout = useCallback(() => {
-    clearSession();
+  const logout = useCallback(async () => {
+    await logoutRequest();
+    authVersion.current += 1;
+    setUser(null);
+    setStatus("guest");
   }, []);
 
   const updateProfile = useCallback(
     async (payload: UpdateProfilePayload) => {
       if (!user) return;
-      const updated = await updateProfileRequest(user.id, payload);
-      saveSession(updated);
+      const updated = await updateProfileRequest(payload);
+      setUser(updated);
     },
     [user],
   );

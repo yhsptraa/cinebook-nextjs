@@ -18,6 +18,7 @@ export function validateEmail(value: string): string | undefined {
 export function validatePassword(value: string): string | undefined {
   if (!value) return "Password wajib diisi.";
   if (value.length < 8) return "Password minimal 8 karakter.";
+  if (value.length > 128) return "Password maksimal 128 karakter.";
   return undefined;
 }
 
