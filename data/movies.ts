@@ -83,9 +83,34 @@ export const movieData = {
                 Dreykov reveals that Taskmaster is his daughter Antonia, gravely injured in Natasha's assassination attempt and remade into a soldier who can imitate any opponent. Natasha breaks the pheromone lock that prevents Widows from attacking Dreykov, obtains the locations of his agents, and releases the antidote as the Red Room collapses. Yelena destroys Dreykov's escape aircraft, while Natasha frees Antonia and cures her.
                 Natasha gives Yelena the remaining antidote and the list of controlled Widows so they can be liberated. She stays behind to face the authorities, later receives a Quinjet, and leaves to help the imprisoned Avengers. After Natasha's death, Valentina Allegra de Fontaine directs Yelena's grief toward Clint Barton.
                 `
-        }
-    ],
+        },
+        {
+            id: 17,
+            title: "Ant-Man and the Wasp: Quantumania",
+            poster: "assets/images/movies/antman-quantumania.jpg",
+            format: "2D",
+            rating: "PG-13",
+            duration: "2h 4m",
+            synopsis: `
+                            Scott Lang is enjoying life as a public hero while trying to spend time with his family. When Cassie's experiment draws them into the Quantum Realm, Scott, Hope, Cassie, Hank, and Janet encounter its strange inhabitants and a powerful ruler named Kang.
 
+                            Kang offers Scott a way home in exchange for help, but the deal puts the whole family at risk. Scott and Hope must find a way to protect them and stop Kang from escaping the Quantum Realm.
+                        `
+        },
+        {
+            id: 18,
+            title: "Spider-Man: No Way Home",
+            poster: "assets/images/movies/spiderman-no-way-home.jpg",
+            format: "2D",
+            rating: "PG-13",
+            duration: "2h 28m",
+            synopsis: `
+                            Peter Parker's life changes when his identity as Spider-Man becomes public, putting his friends and family under pressure. He asks Doctor Strange to help make the world forget, but Peter interferes with the spell and disrupts it.
+
+                            The broken spell brings people who know Spider-Man from other universes into Peter's world. He must find a way to protect them and the people he cares about while facing the consequences of the spell.
+                        `
+        },
+    ],
     nowPlaying: [
         {
             id: 7,
@@ -156,9 +181,47 @@ export const movieData = {
                 The heist succeeds until Cross traps the team and puts on the Yellowjacket suit. Their fight reaches Cassie's bedroom, where Scott disables the suit by shrinking between its molecules. He falls into the Quantum Realm but escapes by enlarging one of his regulator discs, proving that return from the subatomic dimension is possible.
                 Scott's heroism repairs his relationship with his family, while Hank realizes that Hope may be able to rescue her mother Janet from the Quantum Realm. Luis later tells Scott that the Falcon is looking for him, drawing Ant-Man toward a much larger conflict.
                 `
-        }
-    ],
+        },
+        {
+            id: 19,
+            title: "Captain Marvel",
+            poster: "assets/images/movies/captain-marvel.jpg",
+            format: "2D",
+            rating: "PG-13",
+            duration: "2h 4m",
+            synopsis: `
+                            In 1995, Carol Danvers is a member of the Kree Starforce with fragmented memories of her past. During a conflict between the Kree and the Skrulls, she ends up on Earth and meets S.H.I.E.L.D. agent Nick Fury.
 
+                            As Carol reconnects with her friend Maria Rambeau, she learns more about her life as an Air Force pilot and questions what she has been told about the war. She must decide how to use her powers and where her loyalty belongs.
+                        `
+        },
+        {
+            id: 20,
+            title: "Shang-Chi and the Legend of the Ten Rings",
+            poster: "assets/images/movies/shangci.jpg",
+            format: "2D",
+            rating: "PG-13",
+            duration: "2h 12m",
+            synopsis: `
+                            Shang-Chi has built a quiet life in San Francisco, but his past catches up with him when the Ten Rings organization targets him. He and his friend Katy are drawn into a conflict involving his father, Xu Wenwu, and his sister, Xialing.
+
+                            Their journey leads them to Ta Lo, where they uncover the danger behind Wenwu's plans. Shang-Chi must face his family history and protect both Ta Lo and the people he loves.
+                        `
+        },
+        {
+            id: 21,
+            title: "Eternals",
+            poster: "assets/images/movies/eternals.jpg",
+            format: "2D",
+            rating: "PG-13",
+            duration: "2h 36m",
+            synopsis: `
+                            The Eternals are immortal heroes who have lived among humans for thousands of years, protecting Earth from the Deviants. After the Deviants return, the Eternals reunite to understand why the threat has resurfaced.
+
+                            Their investigation reveals a conflict between their mission and the lives they have built on Earth. They must decide whether to follow their creator's orders or protect humanity from a greater danger.
+                        `
+        },
+    ],
     comingSoon: [
         {
             id: 12,
@@ -219,6 +282,32 @@ export const movieData = {
             Doctor Strange teams up with a mysterious teenage girl who can travel across multiverses, to battle other-universe versions of himself which threaten to wipe out the multiverse. They seek help from the Scarlet Witch, Wong and others.
             Following the events of Spider-Man No Way Home, Doctor Strange unwittingly casts a forbidden spell that accidentally opens up the multiverse. With help from Wong and Scarlet Witch, Strange confronts various versions of himself as well as teaming up with the young America Chavez while traveling through various realities and working to restore reality as he knows it. Along the way, Strange and his allies realize they must take on a powerful new adversary who seeks to take over the multiverse.
             `
+        },
+        {
+            id: 22,
+            title: "Spider-Man: Far From Home",
+            poster: "assets/images/movies/spiderman-far-from-home.jpg",
+            format: "2D",
+            rating: "PG-13",
+            duration: "2h 9m",
+            synopsis: `
+                            After the events of Avengers: Endgame, Peter Parker joins his classmates on a trip to Europe and hopes to take a break from being Spider-Man. Nick Fury soon recruits him to investigate a series of attacks by elemental creatures.
+
+                            Peter teams up with Mysterio to face the threat, but learns that the situation is more complicated than it first appears. He must decide whether he is ready to take on the responsibilities left behind by Tony Stark.
+                        `
+        },
+        {
+            id: 23,
+            title: "Thor: Love and Thunder",
+            poster: "assets/images/movies/thor-love-and-thunder.jpg",
+            format: "2D",
+            rating: "PG-13",
+            duration: "1h 59m",
+            synopsis: `
+                            Thor sets out to find inner peace, but his plans are interrupted by Gorr the God Butcher, who wants to destroy the gods. Thor joins King Valkyrie and Korg to confront the new threat.
+
+                            Jane Foster returns wielding Mjolnir as the Mighty Thor. Together, they travel to learn what drives Gorr and stop his campaign before more gods are lost.
+                        `
         },
     ]
 };
