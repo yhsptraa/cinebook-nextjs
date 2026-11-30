@@ -15,9 +15,6 @@ export async function GET(_req: Request, { params }: Context) {
   try {
     const { scheduleId: rawId } = await params;
 
-    console.log("Raw scheduleId:", rawId);
-    console.log("Parsed scheduleId:", scheduleIdSchema.safeParse(rawId));
-
     const scheduleId = scheduleIdSchema.parse(rawId);
 
     const [schedule] = await db

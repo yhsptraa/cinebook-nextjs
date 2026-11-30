@@ -10,7 +10,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:seed:movies": "tsx scripts/seed-movies.ts"
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed:movies": "tsx scripts/seed-movies.ts",
+    "db:seed:demo-schedules": "tsx scripts/seed-demo-schedules.ts"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",

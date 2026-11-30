@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -68,6 +69,15 @@ async function MovieDetails({ params }: MoviePageProps) {
           <p className="mt-6 whitespace-pre-line leading-7 text-[var(--color-text-primary)]">
             {movie.synopsis}
           </p>
+        )}
+
+        {movie.category !== "coming_soon" && (
+          <Link
+            href={`/bookings/schedules?id=${movie.id}`}
+            className="mt-8 inline-flex rounded-lg bg-[var(--color-primary)] px-6 py-3 text-sm font-semibold text-[var(--color-on-primary)] transition hover:bg-[var(--color-primary-hover)]"
+          >
+            Choose showtime
+          </Link>
         )}
       </div>
     </article>

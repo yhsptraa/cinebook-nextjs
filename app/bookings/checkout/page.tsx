@@ -2,68 +2,57 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { createBookingRequest } from "@/lib/booking-client";
+import { HOLD_MINUTES, SERVICE_FEE } from "@/lib/booking-config";
 
 type BookingData = {
-  movieId?: number | null;
+  scheduleId: number;
+  movieId: number;
   movieTitle: string;
   moviePrice: number;
-  moviePoster?: string;
+  moviePoster?: string | null;
   cinema?: string;
+  cinemaLocation?: string;
+  startTime: string;
   date: string;
   studio: string;
   time: string;
   seats: string[];
+  seatIds: number[];
   totalPrice?: number;
 };
-type TransactionRecord = {
-  id: string;
-  userId: string;
-  movieId: number | null;
-  movieTitle: string;
-  moviePoster?: string;
-  cinema: string;
-  studio: string;
-  date: string;
-  time: string;
-  seats: string[];
-  ticketPrice: number;
-  subtotal: number;
-  serviceFee: number;
-  paymentMethod: string;
-  grandTotal: number;
-  status: "PAID";
-  createdAt: string;
-  paidAt: string;
-};
-const SERVICE_FEE = 5000;
+const STORAGE_KEY = "cinebook_booking";
 
 function CheckoutContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const queryMovieId = searchParams.get("id");
+    const queryScheduleId = Number(searchParams.get("scheduleId"));
+    const { status } = useAuth();
     const [checkedStorage, setCheckedStorage] = useState(false);
     const [bookingData, setBookingData] = useState<BookingData | null>(null);
-    const [currentUserId, setCurrentUserId] = useState<string | null>(null);
     const [paymentMethod, setPaymentMethod] = useState<"QRIS" | "Transfer Bank">("QRIS");
-    const [transactionSaved, setTransactionSaved] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [serverError, setServerError] = useState("");
     useEffect(() => {
         queueMicrotask(() => {
             try {
-                const userId = sessionStorage.getItem("currentUserId");
-                const rawBooking = localStorage.getItem("cinebook_booking");
+                const rawBooking = localStorage.getItem(STORAGE_KEY);
                 const parsedBooking: BookingData | null = rawBooking
                 ? JSON.parse(rawBooking)
                 : null;
-                setCurrentUserId(userId);
-                setBookingData(parsedBooking);
+                setBookingData(
+                    parsedBooking?.scheduleId === queryScheduleId
+                        ? parsedBooking
+                        : null,
+                );
             } catch {
-                setCurrentUserId(null);
                 setBookingData(null);
             } finally {
                 setCheckedStorage(true);
             }
         });
-    }, []);
+    }, [queryScheduleId]);
     if (!checkedStorage) {
         return (
         <div className="min-h-[70vh] flex items-center justify-center text-[var(--color-text-secondary)]">
@@ -74,7 +63,9 @@ function CheckoutContent() {
     if (
         !bookingData ||
         !Array.isArray(bookingData.seats) ||
-        bookingData.seats.length === 0
+        bookingData.seats.length === 0 ||
+        !Array.isArray(bookingData.seatIds) ||
+        bookingData.seatIds.length === 0
     ) {
         return (
             <div className="min-h-[70vh] flex items-center justify-center px-4 sm:px-6">
@@ -95,57 +86,44 @@ function CheckoutContent() {
         );
     }
 
-    const backToSeatsHref = bookingData?.movieId
-        ? `/bookings/seats?id=${bookingData.movieId}`
-        : queryMovieId
-        ? `/bookings/seats?id=${queryMovieId}`
-        : "/bookings/seats";
+    const backToSeatsHref = `/bookings/seats?id=${bookingData.movieId}&scheduleId=${bookingData.scheduleId}`;
     const ticketCount = bookingData?.seats?.length || 0;
-    const ticketPrice = bookingData?.moviePrice || 50000;
-    const subtotal = bookingData?.totalPrice || ticketCount * ticketPrice;
+    const ticketPrice = bookingData.moviePrice;
+    const subtotal = ticketCount * ticketPrice;
     const grandTotal = subtotal + SERVICE_FEE;
     const posterSrc = bookingData?.moviePoster
-        ? `/${bookingData.moviePoster.replace(/^assets\//, "").replace(/^\/+/, "")}`
+        ? bookingData.moviePoster.startsWith("/")
+            ? bookingData.moviePoster
+            : `/${bookingData.moviePoster.replace(/^assets\//, "")}`
         : "";
-    const handleConfirmPayment = () => {
-        if (transactionSaved || !bookingData) return;
-        // TODO: Navigasi ke halaman login jika user belum login
-        const transactionTime = new Date().toISOString();
-        const transaction: TransactionRecord = {
-            id: `TRX-CB-${Date.now()}`,
-            userId: currentUserId || "guest", // TODO: Mengganti guest jika login sudah terimplementasi 
-            movieId: bookingData.movieId ?? null,
-            movieTitle: bookingData.movieTitle,
-            moviePoster: bookingData.moviePoster,
-            cinema: bookingData.cinema || "CineBook Central",
-            studio: bookingData.studio,
-            date: bookingData.date,
-            time: bookingData.time,
-            seats: bookingData.seats,
-            ticketPrice,
-            subtotal,
-            serviceFee: SERVICE_FEE,
-            paymentMethod,
-            grandTotal,
-            status: "PAID",
-            createdAt: transactionTime,
-            paidAt: transactionTime,
-        };
-        let transactions: TransactionRecord[] = [];
-        try {
-            const storedTransactions = JSON.parse(
-                localStorage.getItem("cinebook_transactions") || "[]"
+    const handleConfirmPayment = async () => {
+        if (!bookingData || submitting) return;
+        if (status !== "authenticated") {
+            router.push(
+                `/login?next=${encodeURIComponent(`/bookings/checkout?id=${bookingData.movieId}&scheduleId=${bookingData.scheduleId}`)}`,
             );
-            transactions = Array.isArray(storedTransactions) ? storedTransactions : [];
-        } catch {
-            transactions = [];
+            return;
         }
 
-        transactions.push(transaction);
-        localStorage.setItem("cinebook_transactions", JSON.stringify(transactions));
-        localStorage.removeItem("cinebook_booking");
-        setTransactionSaved(true);
-        router.push("/bookings/transaction_details");
+        setSubmitting(true);
+        setServerError("");
+        try {
+            const booking = await createBookingRequest({
+                scheduleId: bookingData.scheduleId,
+                seatIds: bookingData.seatIds,
+                paymentMethod,
+            });
+            localStorage.removeItem(STORAGE_KEY);
+            router.push(
+                `/bookings/transaction_details?id=${encodeURIComponent(booking.bookingCode)}`,
+            );
+        } catch (error) {
+            setServerError(
+                error instanceof Error ? error.message : "Booking gagal diproses.",
+            );
+        } finally {
+            setSubmitting(false);
+        }
     };
     return (
         <section className="max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
@@ -253,14 +231,25 @@ function CheckoutContent() {
                         })}
                     </div>
                 </div>
-                {/* Pay Button */}
+                <p className="mb-4 text-xs text-[var(--color-text-secondary)]">
+                    This creates a pending booking and holds the selected seats for {HOLD_MINUTES} minutes. Payment is not processed yet.
+                </p>
+                {serverError && (
+                    <p role="alert" className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-600">
+                        {serverError}
+                    </p>
+                )}
                 <button
                     id="pay-button"
                     type="button"
-                    disabled={transactionSaved}
+                    disabled={submitting || status === "loading"}
                     onClick={handleConfirmPayment}
                     className="w-full py-3.5 sm:py-4 text-sm sm:text-base rounded-lg font-semibold transition bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:bg-[var(--color-surface-muted)] disabled:text-[var(--color-text-disabled)] disabled:cursor-not-allowed">
-                    {transactionSaved ? "Payment successful" : "Payment confirmation"}
+                    {submitting
+                        ? "Saving booking..."
+                        : status === "authenticated"
+                            ? "Create booking"
+                            : "Login to continue"}
                 </button>
             </div>
         </section>

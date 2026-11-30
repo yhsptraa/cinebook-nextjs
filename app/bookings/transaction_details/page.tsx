@@ -2,59 +2,52 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { getBookingRequest } from "@/lib/booking-client";
+import type { BookingRecord } from "@/lib/booking-contracts";
 
-type TransactionRecord = {
-  id: string;
-  userId: string;
-  movieId: number | null;
-  movieTitle: string;
-  moviePoster?: string;
-  cinema: string;
-  studio: string;
-  date: string;
-  time: string;
-  seats: string[];
-  ticketPrice: number;
-  subtotal: number;
-  serviceFee: number;
-  paymentMethod: string;
-  grandTotal: number;
-  status: string;
-  createdAt: string;
-  paidAt: string;
-};
+type TransactionRecord = BookingRecord;
 
 function TransactionDetailsContent() {
   const searchParams = useSearchParams();
   const queryTrxId = searchParams.get("id");
 
-  const [checkedStorage, setCheckedStorage] = useState(false);
+  const [loadedCode, setLoadedCode] = useState<string | null>(null);
   const [transaction, setTransaction] = useState<TransactionRecord | null>(
     null
   );
+  const [loadError, setLoadError] = useState("");
   const [popupMessage, setPopupMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    queueMicrotask(() => {
-      try {
-        const raw = localStorage.getItem("cinebook_transactions");
-        const list: TransactionRecord[] = raw ? JSON.parse(raw) : [];
-        if (Array.isArray(list) && list.length > 0) {
-          if (queryTrxId) {
-            const matched = list.find((item) => item.id === queryTrxId);
-            setTransaction(matched || null);
-          } else {
-            setTransaction(list[list.length - 1]);
-          }
-        } else {
-          setTransaction(null);
+    let active = true;
+
+    if (!queryTrxId) {
+      return () => {
+        active = false;
+      };
+    }
+
+    getBookingRequest(queryTrxId)
+      .then((booking) => {
+        if (active) {
+          setTransaction(booking);
+          setLoadError("");
         }
-      } catch {
-        setTransaction(null);
-      } finally {
-        setCheckedStorage(true);
-      }
-    });
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setLoadError(
+            error instanceof Error ? error.message : "Booking tidak dapat dimuat.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoadedCode(queryTrxId);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [queryTrxId]);
 
   const showPopup = (message: string) => {
@@ -67,14 +60,15 @@ function TransactionDetailsContent() {
   const handleCopyCode = async () => {
     if (!transaction) return;
     try {
-      await navigator.clipboard.writeText(transaction.id);
-      showPopup(`Transaction code ${transaction.id} copied`);
+      await navigator.clipboard.writeText(transaction.bookingCode);
+      showPopup(`Booking code ${transaction.bookingCode} copied`);
     } catch {
-      showPopup(`Transaction code: ${transaction.id}`);
+      showPopup(`Booking code: ${transaction.bookingCode}`);
     }
   };
 
-  if (!checkedStorage) {
+  const isLoading = Boolean(queryTrxId) && loadedCode !== queryTrxId;
+  if (isLoading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center text-[var(--color-text-secondary)]">
         Loading...
@@ -87,17 +81,17 @@ function TransactionDetailsContent() {
       <div className="min-h-[70vh] flex items-center justify-center px-4 sm:px-6">
         <div className="text-center max-w-md p-6 rounded-xl bg-[var(--color-background)] border border-[var(--color-border)] shadow-[var(--shadow-card)]">
           <h2 className="text-xl sm:text-2xl font-bold mb-3 text-[var(--color-text-primary)]">
-            Transaction not found
+            Booking not found
           </h2>
           <p className="text-sm sm:text-base text-[var(--color-text-secondary)] mb-6">
-            No completed booking transaction was found yet.
+            {loadError || (queryTrxId ? "No booking was found for this account." : "Booking code tidak ditemukan.")}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
-              href="/movies/transaction-history"
+              href="/history"
               className="w-full sm:w-auto px-6 py-3 rounded-lg font-semibold bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] transition"
             >
-              Transaction history
+              Booking history
             </Link>
             <Link
               href="/"
@@ -112,15 +106,24 @@ function TransactionDetailsContent() {
   }
 
   const posterSrc = transaction.moviePoster
-    ? `/${transaction.moviePoster.replace(/^assets\//, "").replace(/^\/+/, "")}`
+    ? transaction.moviePoster.startsWith("/")
+      ? transaction.moviePoster
+      : `/${transaction.moviePoster.replace(/^assets\//, "")}`
     : "";
 
-  const formattedDateTime = transaction.paidAt
-    ? new Date(transaction.paidAt).toLocaleString("id-ID", {
+  const formattedDateTime = transaction.createdAt
+    ? new Date(transaction.createdAt).toLocaleString("id-ID", {
         dateStyle: "medium",
         timeStyle: "short",
       })
     : "-";
+  const showtime = new Date(transaction.startTime);
+  const statusLabel = {
+    pending: "Pending payment",
+    confirmed: "Confirmed",
+    cancelled: "Cancelled",
+    expired: "Expired",
+  }[transaction.status];
 
   return (
     <section className="max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
@@ -139,11 +142,11 @@ function TransactionDetailsContent() {
           <div>
             <p className="text-xs text-[var(--color-text-secondary)] mb-1">Transaction details</p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)]">
-              Booking confirmed
+              {transaction.status === "confirmed" ? "Booking confirmed" : "Booking saved"}
             </h2>
           </div>
           <span className="w-fit px-3 py-1 rounded-full text-xs font-semibold bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-            {transaction.status || "PAID"}
+            {statusLabel}
           </span>
         </div>
 
@@ -152,7 +155,7 @@ function TransactionDetailsContent() {
           <div className="min-w-0">
             <p className="text-xs text-[var(--color-text-secondary)]">Booking Code</p>
             <p className="text-sm sm:text-base font-bold text-[var(--color-text-primary)] break-all">
-              {transaction.id}
+              {transaction.bookingCode}
             </p>
           </div>
           <button
@@ -183,10 +186,10 @@ function TransactionDetailsContent() {
               {transaction.movieTitle}
             </h3>
             <p className="text-xs sm:text-sm text-[var(--color-text-secondary)]">
-              {`${transaction.cinema || "CineBook Central"} • ${transaction.studio}`}
+              {`${transaction.cinema} • ${transaction.studio}`}
             </p>
             <p className="text-xs sm:text-sm text-[var(--color-text-secondary)]">
-              {`${transaction.date} • ${transaction.time}`}
+              {`${showtime.toLocaleDateString("id-ID", { dateStyle: "medium" })} • ${showtime.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`}
             </p>
             <p className="text-xs sm:text-sm font-semibold text-[var(--color-text-primary)]">
               {`Seats: ${Array.isArray(transaction.seats) ? transaction.seats.join(", ") : "-"}`}
@@ -205,7 +208,7 @@ function TransactionDetailsContent() {
             </span>
           </div>
           <div className="flex items-center justify-between text-[var(--color-text-secondary)]">
-            <span>Paid at</span>
+            <span>Booking created</span>
             <span className="font-medium text-[var(--color-text-primary)]">
               {formattedDateTime}
             </span>
@@ -225,7 +228,7 @@ function TransactionDetailsContent() {
             </span>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-[var(--color-border)] text-base sm:text-lg font-bold text-[var(--color-text-primary)]">
-            <span>Total paid</span>
+            <span>Total due</span>
             <span className="text-[var(--color-primary)]">
               Rp {(transaction.grandTotal || 0).toLocaleString("id-ID")}
             </span>
@@ -235,10 +238,10 @@ function TransactionDetailsContent() {
         {/* Navigation Actions */}
         <div className="flex flex-col sm:flex-row gap-3">
           <Link
-            href="/movies/transaction-history"
+            href="/history"
             className="w-full sm:flex-1 py-3.5 sm:py-4 text-center text-sm sm:text-base rounded-lg font-semibold transition bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
           >
-            View transaction history
+            View booking history
           </Link>
           <Link
             href="/"
