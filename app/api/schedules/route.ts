@@ -1,4 +1,5 @@
 import { and, asc, eq, gt, sql } from "drizzle-orm";
+import { connection } from "next/server";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -14,6 +15,8 @@ const querySchema = z.object({
 });
 
 export async function GET(req: Request) {
+  await connection();
+
   try {
     const { searchParams } = new URL(req.url);
 

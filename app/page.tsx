@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { Suspense } from "react";
 import { db } from "@/db";
@@ -73,6 +74,8 @@ export default function HomePage() {
 }
 
 async function MovieSections() {
+  await connection();
+
   const [trending, nowPlaying, comingSoon] = await Promise.all([
     db
       .select({
