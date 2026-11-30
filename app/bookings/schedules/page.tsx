@@ -1,5 +1,5 @@
 "use client";
-import { useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { movieData } from "@/data/movies";
@@ -17,9 +17,48 @@ type Movie = {
 };
 
 type Showtime = {
+    id: number;
+    startTime: string;
+    endTime: string;
     time: string;
+    dateKey: string;
+    dateLabel: string;
     studio: string;
+    ticketPrice: number;
+    status: string;
 };
+
+function getDateKey(date: string) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).formatToParts(new Date(date));
+
+    const year = parts.find((part) => part.type === "year")?.value;
+    const month = parts.find((part) => part.type === "month")?.value;
+    const day = parts.find((part) => part.type === "day")?.value;
+
+    return `${year}-${month}-${day}`;
+}
+
+function getDateLabel(date: string) {
+    return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Jakarta",
+        day: "2-digit",
+        month: "short",
+    }).format(new Date(date));
+}
+
+function getTime(date: string) {
+    return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Jakarta",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+    }).format(new Date(date));
+}
 
 function ScheduleContent() {
     const router = useRouter();
@@ -36,23 +75,98 @@ function ScheduleContent() {
         (movie) => movie.id === movieId
     );
 
-    const dates = ["10 Nov", "11 Nov", "12 Nov", "13 Nov"];
-
-    const assignedStudio = selectedMovie
-        ? selectedMovie.studio || `Studio ${((selectedMovie.id - 1) % 6) + 1}`
-        : "Studio 1";
-    const showtimes: Showtime[] = [
-        { time: "09:00", studio: assignedStudio },
-        { time: "13:00", studio: assignedStudio },
-        { time: "16:00", studio: assignedStudio },
-        { time: "19:00", studio: assignedStudio },
-    ];
-
+    const [schedules, setSchedules] = useState<Showtime[]>([]);
     const [selectedDate, setSelectedDate] = useState("");
     const [selectedTime, setSelectedTime] =
         useState<Showtime | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    const price = selectedMovie?.price || 50000;
+    useEffect(() => {
+        if (!movieId || !selectedMovie) {
+            queueMicrotask(() => {
+                setIsLoading(false);
+            });
+            return;
+        }
+
+        const controller = new AbortController();
+
+        async function fetchSchedules() {
+            try {
+                const response = await fetch(
+                    `/api/schedules?movieId=${movieId}`,
+                    { signal: controller.signal }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Failed to load schedules.");
+                }
+
+                const data = await response.json();
+
+                const formattedSchedules: Showtime[] =
+                    data.schedules.map((item: {
+                        id: number;
+                        startTime: string;
+                        endTime: string;
+                        ticketPrice: number;
+                        status: string;
+                        studio: {
+                            name: string;
+                        };
+                    }) => ({
+                        id: item.id,
+                        startTime: item.startTime,
+                        endTime: item.endTime,
+                        time: getTime(item.startTime),
+                        dateKey: getDateKey(item.startTime),
+                        dateLabel: getDateLabel(item.startTime),
+                        studio: item.studio.name,
+                        ticketPrice: item.ticketPrice,
+                        status: item.status,
+                    }));
+
+                if (!controller.signal.aborted) {
+                    setError("");
+                    setSchedules(formattedSchedules);
+                }
+            } catch (error) {
+                if (error instanceof Error && error.name === "AbortError") {
+                    return;
+                }
+
+                if (!controller.signal.aborted) {
+                    setError("Unable to load schedules. Please try again.");
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setIsLoading(false);
+                }
+            }
+        }
+
+        fetchSchedules();
+
+        return () => controller.abort();
+    }, [movieId, selectedMovie]);
+
+    const dates = Array.from(
+        new Map(
+            schedules.map((item) => [
+                item.dateKey,
+                item.dateLabel,
+            ])
+        ),
+        ([dateKey, dateLabel]) => ({ dateKey, dateLabel })
+    );
+
+    const showtimes = schedules.filter(
+        (item) => item.dateKey === selectedDate
+    );
+
+    const price = selectedTime?.ticketPrice ?? schedules[0]?.ticketPrice ?? 50000;
+
     const handleNext = () => {
         if (!selectedMovie || !selectedDate || !selectedTime) {
             return;
@@ -61,9 +175,11 @@ function ScheduleContent() {
         const bookingData = {
             movieId: selectedMovie.id,
             movieTitle: selectedMovie.title,
-            moviePrice: price,
+            moviePrice: selectedTime.ticketPrice,
             moviePoster: selectedMovie.poster,
-            date: selectedDate,
+            scheduleId: selectedTime.id,
+            date: selectedTime.dateLabel,
+            dateKey: selectedTime.dateKey,
             studio: selectedTime.studio,
             time: selectedTime.time,
         };
@@ -143,15 +259,18 @@ function ScheduleContent() {
                     className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3">
                     {dates.map((date) => (
                         <button
-                            key={date}
+                            key={date.dateKey}
                             type="button"
                             className={`px-4 sm:px-5 py-2.5 sm:py-3 text-sm sm:text-base rounded-lg border transition ${
-                                selectedDate === date
+                                selectedDate === date.dateKey
                                     ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] border-[var(--color-primary)]"
                                     : "bg-[var(--color-background)] text-[var(--color-text-primary)] border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
                             }`}
-                            onClick={() => setSelectedDate(date)}>
-                            {date}
+                            onClick={() => {
+                                setSelectedDate(date.dateKey);
+                                setSelectedTime(null);
+                            }}>
+                            {date.dateLabel}
                         </button>
                     ))}
                 </div>
@@ -166,20 +285,21 @@ function ScheduleContent() {
                     className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3">
                     {showtimes.map((item) => (
                         <button
-                            key={item.time}
+                            key={item.id}
                             type="button"
+                            disabled={item.status !== "available"}
                             className={`sm:min-w-24 px-4 sm:px-5 py-2.5 sm:py-3 rounded-lg border transition text-left ${
-                                selectedTime?.time === item.time
+                                selectedTime?.id === item.id
                                     ? "bg-[var(--color-primary)] text-[var(--color-on-primary)] border-[var(--color-primary)]"
                                     : "bg-[var(--color-background)] text-[var(--color-text-primary)] border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
-                            }`}
+                            } disabled:opacity-50 disabled:cursor-not-allowed`}
                             onClick={() => setSelectedTime(item)}>
                             <span className="block text-sm sm:text-base font-semibold">
                                 {item.time}
                             </span>
                             <small
                                 className={`text-xs ${
-                                    selectedTime?.time === item.time
+                                    selectedTime?.id === item.id
                                         ? "text-[var(--color-primary-soft)]"
                                         : "text-[var(--color-text-secondary)]"
                                 }`}>
@@ -189,11 +309,30 @@ function ScheduleContent() {
                     ))}
                 </div>
             </div>
+
+            {isLoading && (
+                <p className="text-sm text-center text-[var(--color-text-secondary)] mb-5">
+                    Loading schedules...
+                </p>
+            )}
+
+            {!isLoading && error && (
+                <p className="text-sm text-center text-red-500 mb-5">
+                    {error}
+                </p>
+            )}
+
+            {!isLoading && !error && schedules.length === 0 && (
+                <p className="text-sm text-center text-[var(--color-text-secondary)] mb-5">
+                    No schedules available for this movie.
+                </p>
+            )}
+
             {/* Proceed Button */}
             <button
                 id="next-button"
                 type="button"
-                disabled={!selectedDate || !selectedTime}
+                disabled={!selectedDate || !selectedTime || isLoading}
                 onClick={handleNext}
                 className="w-full py-3.5 sm:py-4 text-sm sm:text-base rounded-lg font-semibold transition bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:bg-[var(--color-surface-muted)] disabled:text-[var(--color-text-disabled)] disabled:cursor-not-allowed">
                 Proceed to select seats
